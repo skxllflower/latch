@@ -7,6 +7,10 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-11-22
+
+- Pinned to WAVdesk main 7633b6e7 and vacant-labs main fd172512: the shared windows pick up typing Space in text fields (TextField handled it nowhere, so popup name fields dropped spaces) and the latest WAVdesk shell fixes.
+
 ## 2026-11-20
 
 - Windows releases are Vacant Systems Manager zips only: native/installer/latch.nsi and its standalone / embedded installers are retired (the manager installs Latch, alone or as WAVdesk's companion; `latch-gui --setup` does the rest under the installer's keys, so its installs update in place).
