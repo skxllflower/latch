@@ -7,6 +7,10 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-11-24
+
+- The chop window links Etch without its pitch / time-stretch engines (vacant-labs `ETCH_TUNING=OFF`: no M3, S9, Clean Stretch, pitch op or retime in the binary, which the chop never offered); takes effect once the vacant-labs pin moves past the option.
+
 ## 2026-11-22
 
 - Version 0.1.18: built on WAVdesk main 7633b6e7 (the 0.3.13 code: the status bar at every width, prompts keep their spaces, Etch's S9 names in the chop) and vacant-labs main fd172512 (Etch's warp fixes, XTC look, middle-drag zoom; vpf's TextField Space). No Latch changes of its own beyond the retired Windows installer.

@@ -63,6 +63,10 @@ add_subdirectory(${vacantlabs_SOURCE_DIR}/vpf ${CMAKE_BINARY_DIR}/vpf)
 # native/chop/README.md in the pinned commit). ETCH_DR_LIBS=PRIVATE as WAVdesk builds it; EXCLUDE_FROM_ALL: only what
 # Latch links is built (not Etch's own plugins and app)
 set(ETCH_DR_LIBS PRIVATE CACHE STRING "" FORCE)
+# ETCH_TUNING=OFF: Etch without its pitch / time-stretch engines (M3, S9, Clean Stretch, the pitch op, retime, the Pitch
+# view; vacant-labs plugins/etch/core/CMakeLists.txt): the chop window only chops, so the binary carries none of them. A pin
+# older than the option ignores it
+set(ETCH_TUNING OFF CACHE BOOL "" FORCE)
 add_subdirectory(${vacantlabs_SOURCE_DIR}/plugins/etch ${CMAKE_BINARY_DIR}/etch EXCLUDE_FROM_ALL)
 include(${wavdesk_SOURCE_DIR}/native/chop/latch_chop.cmake)
 
