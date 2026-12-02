@@ -7,6 +7,10 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-12-02
+
+- Version 0.1.19: the chop cue (a click while playing moves the play, a stop keeps the cue), the scissors hover, and WAVdesk 0.3.15's menus (ticks at the right end, setting rows stay open, type-ahead). Pins WAVdesk 71d8bd45 and vacant-labs 1b5679db.
+
 ## 2026-12-01
 
 - The chop window: a click on the waveform while it plays moves the play (and the video) to the click at once, and a stop leaves the cue where it was placed; the play used to carry on from where it was and the stop put the cue where the sound had got to. K stays the plain pause in place; a region's audition or the Loop button's IN..OUT the click is outside of goes off and the file plays on from the click.
