@@ -7,6 +7,11 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-12-01
+
+- The chop window: a click on the waveform while it plays moves the play (and the video) to the click at once, and a stop leaves the cue where it was placed; the play used to carry on from where it was and the stop put the cue where the sound had got to. K stays the plain pause in place; a region's audition or the Loop button's IN..OUT the click is outside of goes off and the file plays on from the click.
+- The chop scissors in the queue and the outputs (and a search result's keep-this-one check) light under the pointer as the row's other buttons do. Both from the WAVdesk pin (8805d35b, an unpushed WAVdesk branch: push it before a release fetches it).
+
 ## 2026-11-24
 
 - The chop window links Etch without its pitch / time-stretch engines (vacant-labs `ETCH_TUNING=OFF`: no M3, S9, Clean Stretch, pitch op or retime in the binary, which the chop never offered); takes effect once the vacant-labs pin moves past the option.
