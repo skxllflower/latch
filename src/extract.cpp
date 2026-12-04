@@ -13,6 +13,7 @@
 #include <filesystem>
 #include <functional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace latch {
@@ -49,21 +50,103 @@ namespace {
 struct Attempt {
   int rc = -1;
   bool had_error = false;                // saw an "ERROR:" line
+  bool fatal_error = false;              // saw one outside the thumbnail steps
   bool cancelled = false;                // user aborted mid-run
   std::string final_path;                // from LATCH_DONE (after_move)
   std::string last_error;                // the last "ERROR:" line, verbatim
+  std::string error_step;                // the yt-dlp step it came from ("ThumbnailsConvertor")
+  std::string step;                      // the latest "[Step]" line's tag
+  std::vector<std::pair<std::string, std::string>> errors_seen;  // error line -> its step
   std::deque<std::string> raw_tail;      // trailing non-protocol output
 };
 
+// The tag of a yt-dlp status line ("[ThumbnailsConvertor] Converting ..." ->
+// "ThumbnailsConvertor"); empty for any other line.
+std::string step_tag(const std::string& line) {
+  if (line.size() < 3 || line[0] != '[') return std::string();
+  const size_t close = line.find(']');
+  if (close == std::string::npos || close < 2 || close > 40) return std::string();
+  for (size_t i = 1; i < close; ++i) {
+    if (std::isspace(static_cast<unsigned char>(line[i]))) return std::string();
+  }
+  return line.substr(1, close - 1);
+}
+
+// The steps that only make the cover art. Their failure must not cost the
+// media: yt-dlp still downloads it after a failed before-download thumbnail
+// conversion, reports the error at the end and exits 1.
+bool is_thumbnail_step(const std::string& step) {
+  return step == "ThumbnailsConvertor" || step == "EmbedThumbnail";
+}
+
+// "Preprocessing: X" / "Postprocessing: X" (yt-dlp's wrapper for a failed
+// post-processor, which names no step): the message after the prefix, or
+// empty when the line is another kind of error.
+std::string pp_message(const std::string& error_line, bool* before_download = nullptr) {
+  std::string s = error_line;
+  if (s.rfind("ERROR: ", 0) == 0) s = s.substr(7);
+  static const std::string kPre = "Preprocessing: ", kPost = "Postprocessing: ";
+  if (s.rfind(kPre, 0) == 0) {
+    if (before_download) *before_download = true;
+    return s.substr(kPre.size());
+  }
+  if (s.rfind(kPost, 0) == 0) {
+    if (before_download) *before_download = false;
+    return s.substr(kPost.size());
+  }
+  return std::string();
+}
+
+// What a yt-dlp post-processor does, in the words the error shows (empty: a
+// step this list does not know, or a tag that is no post-processor's).
+std::string step_words(const std::string& step) {
+  if (step == "ThumbnailsConvertor") return "converting the thumbnail";
+  if (step == "EmbedThumbnail")      return "embedding the thumbnail";
+  if (step == "Merger")              return "merging the video and audio";
+  if (step == "Metadata")            return "writing the tags";
+  if (step == "ExtractAudio")        return "extracting the audio";
+  if (step == "VideoConvertor" || step == "VideoRemuxer") return "converting the video";
+  if (step.rfind("Fixup", 0) == 0)   return "repairing the downloaded stream";
+  if (step == "MoveFiles")           return "moving the finished file";
+  return std::string();
+}
+
 // The human-readable cause of a failed attempt: the yt-dlp/ffmpeg error line
 // if there was one, else the last thing the child printed, else the exit code.
+// A post-processor's error says which step failed: yt-dlp's own line is only
+// "Preprocessing: Conversion failed!" (ffmpeg's last stderr line).
 std::string essence_of(const Attempt& at) {
-  if (!at.last_error.empty()) return at.last_error;
+  if (!at.last_error.empty()) {
+    bool before = false;
+    const std::string msg = pp_message(at.last_error, &before);
+    if (msg.empty()) return at.last_error;
+    const std::string words = step_words(at.error_step);
+    if (words.empty()) {
+      return std::string(before ? "a yt-dlp step before the download"
+                                : "a yt-dlp step after the download") + " failed: " + msg;
+    }
+    return words + " failed (yt-dlp " + at.error_step + "): " + msg;
+  }
   for (auto it = at.raw_tail.rbegin(); it != at.raw_tail.rend(); ++it) {
     if (!it->empty()) return *it;
   }
   return "exit " + std::to_string(at.rc);
 }
+
+// The attempt delivered its media: a file landed and no error touched more
+// than the cover art.
+bool landed(const Attempt& at) {
+  return !at.final_path.empty() && !at.fatal_error;
+}
+
+// --crop-thumbnail: a centred square as wide and tall as the picture's SHORT
+// side. (iw+ih-abs(iw-ih))/2 is min(iw,ih) written comma-free: every comma
+// inside -vf is a filtergraph separator, and an escaped one (\,) loses its
+// backslash to yt-dlp's shlex split of --ppa. It used to be crop=ih:ih, which
+// asks for more width than a portrait picture has (an X / TikTok / Shorts
+// thumbnail, 675x1200), so ffmpeg failed and so did the whole download.
+const char* const kCropThumbnailPpa =
+    "ThumbnailsConvertor+ffmpeg_o:-vf crop=(iw+ih-abs(iw-ih))/2:(iw+ih-abs(iw-ih))/2";
 
 // One rung of a resilience ladder: a human label for the log and the yt-dlp
 // -f selector it tries. Shared by the audio and video ladders below.
@@ -214,6 +297,9 @@ ExtractResult extract(const std::string& url,
     "--no-warnings",
     "--no-colors",
     "--newline",
+    // (--print alone implies --quiet, which hides the "[Step] ..." lines: a
+    // failed post-processor's error would not say which step it was)
+    "--no-quiet",
     "--progress",
     "--js-runtimes", "deno",
     "--js-runtimes", "node",
@@ -267,10 +353,8 @@ ExtractResult extract(const std::string& url,
     extras.push_back("--convert-thumbnails");
     extras.push_back("png");
     if (opts.crop_thumbnail) {
-      // crop=ih:ih = a centred square the height of the source. Comma-free on
-      // purpose: every comma inside -vf is a filtergraph separator.
       extras.push_back("--ppa");
-      extras.push_back("ThumbnailsConvertor+ffmpeg_o:-vf crop=ih:ih");
+      extras.push_back(kCropThumbnailPpa);
     }
   }
   if (opts.embed_thumbnail) {
@@ -367,9 +451,23 @@ ExtractResult extract(const std::string& url,
         return;
       }
       if (line.rfind("ERROR:", 0) == 0) {
+        // The step the error belongs to is the latest "[Step]" line, except
+        // that yt-dlp repeats a failed before-download step's error at the
+        // end, after other steps' lines: a repeat keeps its first step.
+        std::string step = at.step;
+        bool repeat = false;
+        for (const auto& e : at.errors_seen) {
+          if (e.first == line) { step = e.second; repeat = true; break; }
+        }
+        if (!repeat) at.errors_seen.emplace_back(line, step);
         at.last_error = line;
+        at.error_step = step;
         at.had_error = true;
+        if (pp_message(line).empty() || !is_thumbnail_step(step)) at.fatal_error = true;
         // fall through so the error also lands in the tail buffer
+      } else {
+        const std::string tag = step_tag(line);
+        if (!tag.empty()) at.step = tag;
       }
       at.raw_tail.push_back(line);
       if (at.raw_tail.size() > kRawTailMax) at.raw_tail.pop_front();
@@ -385,11 +483,14 @@ ExtractResult extract(const std::string& url,
       return at;
     }
 
-    const bool failed = at.had_error || at.final_path.empty();
-    if (failed) {
+    if (!landed(at)) {
       progress_log("failed",
         "yt-dlp exit " + std::to_string(at.rc) + " after " + fmt1(elapsed_s) + "s");
       for (const auto& l : at.raw_tail) progress_log("stderr", l);
+    } else if (at.had_error) {
+      // (the picture as downloaded stays the cover when only its conversion failed)
+      progress_log("done", "yt-dlp landed the media in " + fmt1(elapsed_s) +
+        "s (exit " + std::to_string(at.rc) + ") but " + essence_of(at));
     } else {
       progress_log("done", "yt-dlp ok in " + fmt1(elapsed_s) + "s (exit " +
         std::to_string(at.rc) + ")");
@@ -407,7 +508,7 @@ ExtractResult extract(const std::string& url,
   auto run_ytdlp_with_cookie_format_fallback =
       [&](const std::vector<std::string>& argv) -> Attempt {
     Attempt at = run_ytdlp(argv);
-    if (at.cancelled || (!at.had_error && !at.final_path.empty())) return at;
+    if (at.cancelled || landed(at)) return at;
 
     std::string cause = essence_of(at);
     std::transform(cause.begin(), cause.end(), cause.begin(),
@@ -468,7 +569,7 @@ ExtractResult extract(const std::string& url,
       progress_log("rung", r.label + ": -f " + r.selector);
       Attempt at = run_ytdlp_with_cookie_format_fallback(build(r.selector));
       if (at.cancelled) return -1;
-      if (!at.had_error && !at.final_path.empty()) {
+      if (landed(at)) {
         progress_done(at.final_path);
         return 1;
       }
@@ -564,7 +665,7 @@ ExtractResult extract(const std::string& url,
       argv.push_back("png");
       if (opts.crop_thumbnail) {
         argv.push_back("--ppa");
-        argv.push_back("ThumbnailsConvertor+ffmpeg_o:-vf crop=ih:ih");
+        argv.push_back(kCropThumbnailPpa);
       }
     }
     argv.push_back("-f");
@@ -573,7 +674,7 @@ ExtractResult extract(const std::string& url,
 
     Attempt at = run_ytdlp_with_cookie_format_fallback(argv);
     if (at.cancelled) { progress_cancelled(); return ExtractResult::Cancelled; }
-    if (at.had_error || at.final_path.empty()) {
+    if (!landed(at)) {
       last_essence = essence_of(at);
       progress_log("rung", std::string(kRung3) +
         " bestaudio failed: " + last_essence + "; retrying -f best");
@@ -583,7 +684,7 @@ ExtractResult extract(const std::string& url,
       at = run_ytdlp_with_cookie_format_fallback(argv);
       if (at.cancelled) { progress_cancelled(); return ExtractResult::Cancelled; }
     }
-    if (at.had_error || at.final_path.empty()) {
+    if (!landed(at)) {
       last_essence = essence_of(at);
       progress_log("rung", std::string(kRung3) + " download failed: " + last_essence);
       progress_error("all download methods failed. last error: " + last_essence);
@@ -593,14 +694,23 @@ ExtractResult extract(const std::string& url,
     // The reported %(filepath)s can lose non-ASCII characters on stdout, so we
     // never reopen it by that name: enumerate the temp dir for the one media
     // file we just wrote (its on-disk name is correct Unicode).
-    fs::path video_path;
+    // A picture is taken only when nothing else landed: a thumbnail step that
+    // failed (no longer fatal) could leave its picture here, not in thumb/.
+    fs::path video_path, picture;
     for (auto& e : fs::directory_iterator(tempdir, ec)) {
       if (!e.is_regular_file(ec)) continue;
       std::string x = path_to_utf8(e.path().extension());
+      std::transform(x.begin(), x.end(), x.begin(),
+        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
       if (x == ".part" || x == ".ytdl" || x == ".temp") continue;
+      if (x == ".png" || x == ".jpg" || x == ".jpeg" || x == ".webp") {
+        if (picture.empty()) picture = e.path();
+        continue;
+      }
       video_path = e.path();
       break;
     }
+    if (video_path.empty()) video_path = picture;
     if (video_path.empty()) {
       progress_log("rung", std::string(kRung3) + " failed: no file landed in temp");
       progress_error("all download methods failed. last error: " +
@@ -635,13 +745,20 @@ ExtractResult extract(const std::string& url,
     }
 
     // The thumbnail yt-dlp wrote (png; its original if the conversion failed).
-    // Cover art goes into the containers ffmpeg writes a picture into.
+    // Cover art goes into the containers ffmpeg writes a picture into, copied
+    // as is, so only a PNG or a JPEG (the original of a failed conversion can
+    // be a WebP, which those containers refuse: the whole encode would fail).
     const fs::path thumb = touches_thumbnail ? first_file_in(thumb_dir) : fs::path();
+    std::string thumb_ext = path_to_utf8(thumb.extension());
+    std::transform(thumb_ext.begin(), thumb_ext.end(), thumb_ext.begin(),
+      [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    const bool picture_ok = thumb_ext == ".png" || thumb_ext == ".jpg" || thumb_ext == ".jpeg";
     const bool cover_ok = tgt.ext == "mp3" || tgt.ext == "m4a" || tgt.ext == "flac";
-    const bool cover = opts.embed_thumbnail && !thumb.empty() && cover_ok;
+    const bool cover = opts.embed_thumbnail && !thumb.empty() && cover_ok && picture_ok;
     if (opts.embed_thumbnail && !cover) {
       progress_log("rung", thumb.empty() ? std::string("no thumbnail to embed")
-                                         : "cover art not embedded: " + tgt.ext + " takes none here");
+                           : !cover_ok   ? "cover art not embedded: " + tgt.ext + " takes none here"
+                                         : "cover art not embedded: the thumbnail is " + thumb_ext);
     }
 
     std::string stem = path_to_utf8(video_path.stem());
