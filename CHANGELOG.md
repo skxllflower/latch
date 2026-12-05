@@ -7,6 +7,10 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-12-05
+
+- **Chop: the owner's 2026-12-04 note, MIDI by window, stem lanes as regions** (WAVdesk 3c7e9fb4, vacant-labs 8421231f): a short tagged MP3 analyzes; a click in a region's top half cues inside it; an edge dragged past the other flips the region; the Loop button sits by Play / Stop; MIDI notes go to the focused window only; stem-lane regions draw and handle like chop's; region bodies show the grab hand.
+
 ## 2026-12-04
 
 - **Chop: Space plays what is current, and the keys are the suite's** (WAVdesk 7b5bb889, vacant-labs a52779b3): a click on another region no longer plays the last one, Space with the cue outside every region plays the file, and the toggle beside Stop now picks restart or resume. F / Shift+F fade (fullscreen picture: Alt+Enter), Shift+L loops, Shift+I inverts, Escape only deselects, Ctrl+W closes; Etch's letters (N, V, D, G ...) and Ctrl+E split, Z / Ctrl+= / Ctrl+- zoom work in chop.
