@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-05
 
+- **The tree's Collapse all scrolls to the top** (WAVdesk a30b459d): the toolbar's Collapse tree button and Escape put the list back at its first row.
 - **Chop: the owner's 2026-12-04 note, MIDI by window, stem lanes as regions** (WAVdesk 3c7e9fb4, vacant-labs 8421231f): a short tagged MP3 analyzes; a click in a region's top half cues inside it; an edge dragged past the other flips the region; the Loop button sits by Play / Stop; MIDI notes go to the focused window only; stem-lane regions draw and handle like chop's; region bodies show the grab hand.
 
 ## 2026-12-04
