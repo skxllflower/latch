@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-05
 
+- Pin: WAVdesk 175754a0 (a file another app adds to a folder open in the tree shows at once; a renamed file outside the index no longer shows twice).
 - Pin: WAVdesk cd5f83f9 (leaving mini mode shows the folder opened in its tree).
 - Pins: WAVdesk c8b81c6e, vacant-labs 839a95b0 (Etch's Pitch Shift round; nothing changes in Latch: its chop's Etch has no tuning engines).
 - **Search suggestions take a click; Etch's Pitch Shift window stays open** (WAVdesk a559a8af, vacant-labs a04550a6).
