@@ -40,6 +40,10 @@ int main(int argc, char** argv) {
     }
     for (auto& s : a) if (s == "--write-thumbnail") writeThumb = true;
     const std::string title = param(url, "t");
+    for (auto& s : a) {   // (latch probe / expand: the link's facts alone, as the GUI's queue asks first)
+        if (s.rfind("LATCH_PROBE", 0) == 0) { std::printf("LATCH_PROBE\t%s\t1\tfake\tnull\n", title.c_str()); return 0; }
+        if (s.rfind("LATCH_TRACK", 0) == 0) { std::printf("LATCH_TRACK\t%s\t%s\t1\tfake\t\n", url.c_str(), title.c_str()); return 0; }
+    }
     const int id = std::atoi(param(url, "id").c_str());
     const bool video = sel.find("bestvideo") != std::string::npos || sel == "best";
     std::string out = tmpl;
