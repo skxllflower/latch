@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-05
 
+- Pin: WAVdesk 632481e4 (the Patcher / Ableton rack round, the Eraser's sampler formats, the MIDI window's curve handles: nothing Latch shows changes).
 - Pin: WAVdesk 3a353084 (a finished row's Reveal / Chop / Play sit flush right while its X is hidden and slide over as it opens; in VX the status bar's cookie and core icons are green glyphs, no green square).
 - Downloads: two links with the same title land as two files (`Title (1)`), in WAVdesk and standalone. Video went through yt-dlp straight into the folder, which took the earlier file as "already downloaded" and reported it as the new link's; audio checked for a free name, so two at once picked the same one. Names are now claimed by creating the file, and video downloads into a hidden staging folder beside it (`tests/extract_names`).
 - Pin: WAVdesk 175754a0 (a file another app adds to a folder open in the tree shows at once; a renamed file outside the index no longer shows twice).
