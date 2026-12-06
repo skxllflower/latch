@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-05
 
+- Downloads: two links with the same title land as two files (`Title (1)`), in WAVdesk and standalone. Video went through yt-dlp straight into the folder, which took the earlier file as "already downloaded" and reported it as the new link's; audio checked for a free name, so two at once picked the same one. Names are now claimed by creating the file, and video downloads into a hidden staging folder beside it (`tests/extract_names`).
 - Pin: WAVdesk 175754a0 (a file another app adds to a folder open in the tree shows at once; a renamed file outside the index no longer shows twice).
 - Pin: WAVdesk cd5f83f9 (leaving mini mode shows the folder opened in its tree).
 - Pins: WAVdesk c8b81c6e, vacant-labs 839a95b0 (Etch's Pitch Shift round; nothing changes in Latch: its chop's Etch has no tuning engines).

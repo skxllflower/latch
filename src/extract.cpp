@@ -15,6 +15,19 @@
 #include <string>
 #include <vector>
 
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#else
+#include <fcntl.h>
+#include <unistd.h>
+#endif
+
 namespace latch {
 
 namespace fs = std::filesystem;
@@ -172,6 +185,103 @@ struct DirSweeper {
     if (armed) { std::error_code ec; fs::remove_all(dir, ec); }
   }
 };
+
+// Creates `p` empty, failing when anything is there already (atomic: two
+// processes never both get it).
+bool create_exclusive(const fs::path& p) {
+#ifdef _WIN32
+  HANDLE h = CreateFileW(p.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW,
+                         FILE_ATTRIBUTE_NORMAL, nullptr);
+  if (h == INVALID_HANDLE_VALUE) return false;
+  CloseHandle(h);
+  return true;
+#else
+  int fd = ::open(p.c_str(), O_CREAT | O_EXCL | O_WRONLY, 0644);
+  if (fd < 0) return false;
+  ::close(fd);
+  return true;
+#endif
+}
+
+// Claims `dir/stem.ext`, else `dir/stem (1).ext`, `(2)`... by creating it
+// empty. Two links with one title (at once or one after the other) each get a
+// name of their own; checking with exists() let two parallel extracts pick the
+// same free name and the second write over the first. `ext` keeps its dot.
+// Empty when the folder takes no new file at all.
+fs::path reserve_unique(const fs::path& dir, const std::string& stem, const std::string& ext) {
+  for (int n = 0; n < 10000; ++n) {
+    fs::path p = dir / path_from_utf8(n ? stem + " (" + std::to_string(n) + ")" + ext : stem + ext);
+    if (create_exclusive(p)) return p;
+    std::error_code ec;
+    if (!fs::exists(p, ec)) return fs::path();
+  }
+  return fs::path();
+}
+
+bool is_image_ext(std::string x) {
+  std::transform(x.begin(), x.end(), x.begin(),
+    [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  return x == ".png" || x == ".jpg" || x == ".jpeg" || x == ".webp";
+}
+
+bool is_partial_ext(const std::string& x) {
+  return x == ".part" || x == ".ytdl" || x == ".temp";
+}
+
+// Moves `from` onto the reserved `to` (a rename on one drive; a copy if that
+// fails). False leaves `to` removed.
+bool move_onto(const fs::path& from, const fs::path& to) {
+  std::error_code ec;
+  fs::rename(from, to, ec);
+  if (!ec) return true;
+  ec.clear();
+  fs::copy_file(from, to, fs::copy_options::overwrite_existing, ec);
+  if (!ec) return true;
+  fs::remove(to, ec);
+  return false;
+}
+
+// Moves what a video download left in `stage` into `out_dir`, each media file
+// under a name of its own (reserve_unique) and its thumbnail under the same
+// stem. Returns the media file `reported` names (yt-dlp's %(filepath)s), else
+// the last one moved; empty when none landed.
+fs::path settle_staged(const fs::path& stage, const fs::path& out_dir, const std::string& reported) {
+  std::vector<fs::path> media, images;
+  std::error_code ec;
+  for (auto& e : fs::directory_iterator(stage, ec)) {
+    if (!e.is_regular_file(ec)) continue;
+    const std::string x = path_to_utf8(e.path().extension());
+    if (is_partial_ext(x)) continue;
+    (is_image_ext(x) ? images : media).push_back(e.path());
+  }
+  const std::string want = path_to_utf8(path_from_utf8(reported).filename());
+  fs::path chosen, last;
+  std::vector<bool> paired(images.size(), false);
+  for (const fs::path& m : media) {
+    const std::string stem = path_to_utf8(m.stem());
+    fs::path to = reserve_unique(out_dir, stem, path_to_utf8(m.extension()));
+    if (to.empty() || !move_onto(m, to)) continue;
+    last = to;
+    if (path_to_utf8(m.filename()) == want) chosen = to;
+    for (size_t i = 0; i < images.size(); ++i) {
+      if (paired[i] || path_to_utf8(images[i].stem()) != stem) continue;
+      paired[i] = true;
+      fs::path side = to;
+      side.replace_extension(images[i].extension());
+      if (create_exclusive(side)) {
+        if (!move_onto(images[i], side)) progress_log("rung", "thumbnail not written: " + path_to_utf8(side));
+      } else {
+        progress_log("rung", "thumbnail not written: " + path_to_utf8(side) + " exists");
+      }
+    }
+  }
+  for (size_t i = 0; i < images.size(); ++i) {
+    if (paired[i]) continue;
+    fs::path to = reserve_unique(out_dir, path_to_utf8(images[i].stem()), path_to_utf8(images[i].extension()));
+    if (!to.empty()) move_onto(images[i], to);
+  }
+  return chosen.empty() ? last : chosen;
+}
 
 }  // namespace
 
@@ -463,13 +573,13 @@ ExtractResult extract(const std::string& url,
   //   -1  the user cancelled mid-rung
   auto run_ladder = [&](const std::vector<Rung>& rungs,
                         const std::function<std::vector<std::string>(const std::string&)>& build,
-                        std::string& last_essence) -> int {
+                        std::string& last_essence, std::string& landed) -> int {
     for (const auto& r : rungs) {
       progress_log("rung", r.label + ": -f " + r.selector);
       Attempt at = run_ytdlp_with_cookie_format_fallback(build(r.selector));
       if (at.cancelled) return -1;
       if (!at.had_error && !at.final_path.empty()) {
-        progress_done(at.final_path);
+        landed = at.final_path;
         return 1;
       }
       last_essence = essence_of(at);
@@ -514,9 +624,33 @@ ExtractResult extract(const std::string& url,
     }
 
     std::string last_essence;
-    int rc = run_ladder(vrungs, build_video_argv, last_essence);
+    // yt-dlp writes into a staging folder inside the output folder (one drive:
+    // the move out is a rename), never into the output folder itself: there a
+    // file of the same title was "already downloaded" to it, so a second link
+    // with that title came back as the first link's file.
+    const fs::path stage = out_dir_path / path_from_utf8(".latch-" + unique_token());
+    fs::create_directories(stage, ec);
+#ifdef _WIN32
+    SetFileAttributesW(stage.c_str(), FILE_ATTRIBUTE_HIDDEN);
+#endif
+    DirSweeper stage_sweeper{stage};
+    out_template = path_to_utf8(stage / "%(title)s.%(ext)s");
+    auto staged_argv = [&](const std::string& selector) {
+      std::error_code sec;   // (a failed rung's pieces never ride out with the next one's file)
+      for (auto& e : fs::directory_iterator(stage, sec)) fs::remove_all(e.path(), sec);
+      return build_video_argv(selector);
+    };
+    std::string landed;
+    int rc = run_ladder(vrungs, staged_argv, last_essence, landed);
     if (rc < 0) { progress_cancelled(); return ExtractResult::Cancelled; }
-    if (rc == 1) return ExtractResult::Ok;
+    if (rc == 1) {
+      const fs::path out = settle_staged(stage, out_dir_path, landed);
+      if (!out.empty()) {
+        progress_done(path_to_utf8(out));
+        return ExtractResult::Ok;
+      }
+      last_essence = "the download could not be moved into " + output_dir;
+    }
     progress_error("all video download methods failed. last error: " +
       (last_essence.empty() ? std::string("no video stream could be downloaded")
                             : last_essence));
@@ -645,10 +779,10 @@ ExtractResult extract(const std::string& url,
     }
 
     std::string stem = path_to_utf8(video_path.stem());
-    fs::path out_audio = out_dir_path / path_from_utf8(stem + "." + tgt.ext);
-    for (int n = 1; fs::exists(out_audio, ec); ++n) {
-      out_audio = out_dir_path /
-        path_from_utf8(stem + " (" + std::to_string(n) + ")." + tgt.ext);
+    fs::path out_audio = reserve_unique(out_dir_path, stem, "." + tgt.ext);
+    if (out_audio.empty()) {
+      progress_error("could not write a new file in " + output_dir);
+      return ExtractResult::DownloadFailed;
     }
 
     progress_log("rung", std::string(kRung3) + ": extracting audio via ffmpeg -> " +
@@ -691,7 +825,12 @@ ExtractResult extract(const std::string& url,
       if (ff_tail.size() > 12) ff_tail.pop_front();
     });
 
-    if (was_cancelled()) { progress_cancelled(); return ExtractResult::Cancelled; }
+    if (was_cancelled()) {
+      std::error_code rec;
+      fs::remove(out_audio, rec);   // (the name reserve_unique claimed)
+      progress_cancelled();
+      return ExtractResult::Cancelled;
+    }
 
     std::error_code out_ec;
     const bool wrote = fs::exists(out_audio, out_ec) &&
