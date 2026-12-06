@@ -341,7 +341,9 @@ Editor* createEditor(vpf::gui::EditorHost& host) {
 
     app->onToast = [app](const std::string& t) { latch::log("toast: " + t); app->toast(t); };
     app->onLanded = [](const std::string& out) { latch::log("landed: " + out); };
-    app->onAudition = [app](const std::string& path) { app->audition(path); };
+    app->onAudition = [app](const std::string& path) { app->audition(path); };   // ("": stop)
+    app->playingPath = [app] { return app->playingFile(); };   // (the row's Play shows Stop while its file sounds)
+    app->synchronous = quiet;   // (headless: Save to's picker takes WDN_SAVE_DIR)
 
     // About and Settings: one window each, raised when open
     auto about = std::make_shared<latch::AboutWindow*>(nullptr);

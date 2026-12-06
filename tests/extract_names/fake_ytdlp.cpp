@@ -1,6 +1,7 @@
 // A stand-in yt-dlp for Latch's output-name test: every link's title is the t= value; the file's size carries the
 // link's id= (1000 frames per id), so two links with one title write different files. Like yt-dlp, a file already at
-// the target name is reported as this download ("has already been downloaded").
+// the target name is reported as this download ("has already been downloaded"). ms= sets how long a download takes
+// (1500 ms when absent).
 #include <chrono>
 #include <cstdio>
 #include <cstdint>
@@ -26,7 +27,7 @@ static void wav(const fs::path& p, int frames) {
     auto u16 = [&](uint16_t v) { f.write((const char*)&v, 2); };
     f.write("RIFF", 4); u32(36 + frames * 2); f.write("WAVEfmt ", 8); u32(16); u16(1); u16(1); u32(44100); u32(88200);
     u16(2); u16(16); f.write("data", 4); u32(frames * 2);
-    for (int i = 0; i < frames; ++i) u16((uint16_t)((i * 37) % 2000));
+    for (int i = 0; i < frames; ++i) u16((uint16_t)((i * 37) % 20));   // (near silence: the GUI checks audition it aloud)
 }
 
 int main(int argc, char** argv) {
@@ -51,7 +52,8 @@ int main(int argc, char** argv) {
     rep(out, "%(ext)s", video ? "mp4" : "wav");
     std::printf("LATCH_INFO\t%s\t1\n", title.c_str());
     std::fflush(stdout);
-    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+    const std::string ms = param(url, "ms");   // (how long the download takes: the GUI's checks hold a row live)
+    std::this_thread::sleep_for(std::chrono::milliseconds(ms.empty() ? 1500 : std::atoi(ms.c_str())));
     if (fs::exists(fs::u8path(out))) {
         std::printf("[download] %s has already been downloaded\n", out.c_str());
     } else {

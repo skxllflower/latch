@@ -33,6 +33,7 @@ public:
     void take(const std::vector<std::string>& args);
     void audition(const std::string& path);   // (the same file again, or "": stop)
     void stopAudition() { if (player_) player_->stop(); refresh(); }
+    std::string playingFile() const { return playing() ? player_->path() : std::string(); }   // (the window's playingPath)
     void setAudio(AudioOut* out) { player_.reset(); out_ = out; if (out) player_ = std::make_unique<Player>(*out); }   // (null: gone)
     void wireHooks(std::shared_ptr<vpf::gui::UiQueue> ui);   // (thumbnails, the fold-out: once the editor is up)
     std::function<void()> onTeardown;   // (the destructor: the chop engine and the output let go, once)

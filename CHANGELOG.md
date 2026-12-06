@@ -7,6 +7,14 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-12-06
+
+- Pin: WAVdesk ef7939ec (fix/latch-output-rows, the Outputs round below; not pushed yet: push it, or merge it and pin that main commit, before a release build).
+- **Outputs: a downloading row's loader turns** (the owner, 2026-12-05: it drew but never moved; the row drew the loader as a plain icon, so no frames were asked for).
+- **Outputs: Play shows Stop while its file sounds, and plays again after it played out** (the owner, 2026-12-05: Play did nothing, in WAVdesk's Latch window: its toggle took the engine's last file, still named after the play ended, as sounding). The app tells the window what plays (`playingPath`).
+- **Outputs: rename a finished row's file in place**: F2, a double-click on its name, or the row's right-click menu (Rename, Reveal, Remove); Enter or a click away renames, Escape keeps the name. Never over a file already there (Windows `MoveFileExW` without replace, macOS `renamex_np` `RENAME_EXCL`); a taken or invalid name is said in a dialog. A sounding file's audition stops first so the rename is not refused.
+- Checks: `native/tests/outputs/check_outputs.py` (the loader, Play / Stop, every rename path, on a scratch root and folder: headless, Save to's picker takes `WDN_SAVE_DIR`); the stand-in yt-dlp takes `ms=` (how long a download takes) and writes near silence.
+
 ## 2026-12-05
 
 - Version 0.1.20: built on WAVdesk main 632481e4 (0.3.16 code: chop's Space and the suite's keys, MIDI by window, chop regions and loop button, row buttons over the hidden X, VX status glyphs) and vacant-labs main 839a95b0 (Etch's Pitch Shift round, edge flip, trimmed menus); same-titled links download as separate files.
