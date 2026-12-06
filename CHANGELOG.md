@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-05
 
+- Version 0.1.20: built on WAVdesk main 632481e4 (0.3.16 code: chop's Space and the suite's keys, MIDI by window, chop regions and loop button, row buttons over the hidden X, VX status glyphs) and vacant-labs main 839a95b0 (Etch's Pitch Shift round, edge flip, trimmed menus); same-titled links download as separate files.
 - Pin: WAVdesk 632481e4 (the Patcher / Ableton rack round, the Eraser's sampler formats, the MIDI window's curve handles: nothing Latch shows changes).
 - Pin: WAVdesk 3a353084 (a finished row's Reveal / Chop / Play sit flush right while its X is hidden and slide over as it opens; in VX the status bar's cookie and core icons are green glyphs, no green square).
 - Downloads: two links with the same title land as two files (`Title (1)`), in WAVdesk and standalone. Video went through yt-dlp straight into the folder, which took the earlier file as "already downloaded" and reported it as the new link's; audio checked for a free name, so two at once picked the same one. Names are now claimed by creating the file, and video downloads into a hidden staging folder beside it (`tests/extract_names`).
