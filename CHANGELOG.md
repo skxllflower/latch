@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-06
 
+- Pin: WAVdesk main 87b718ea. Latch Chop: Shift+Left / Shift+Right no longer crash the window (a key loop between the window and the waveform), the fade keys fade the selected region, region rows show the grab hand, its dialogs open over the chop window and take Enter.
 - Pin: WAVdesk main 83f4fcf6 (the Outputs round below merged; also a cancelled download's hidden `.latch-` staging folder removed on stop and at window open, VX scroll thumbs flush against their arrows; vacant-labs pinned to 48b960cb with it).
 - **Outputs: a downloading row's loader turns** (the owner, 2026-12-05: it drew but never moved; the row drew the loader as a plain icon, so no frames were asked for).
 - **Outputs: Play shows Stop while its file sounds, and plays again after it played out** (the owner, 2026-12-05: Play did nothing, in WAVdesk's Latch window: its toggle took the engine's last file, still named after the play ended, as sounding). The app tells the window what plays (`playingPath`).
