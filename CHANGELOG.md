@@ -7,6 +7,10 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-12-07
+
+- Pin: WAVdesk main d3618b17, vacant-labs main cc9bd5e0. Latch Chop: a tempo grid at the file's BPM (chip by the magnet, optional snap), clips named `<source>_<NN>`, Ctrl / Shift+click rows to drag several out at once, Export All Regions on the rail's menu, and an overview strip under the waveform while zoomed in.
+
 ## 2026-12-06
 
 - Pin: WAVdesk main 87b718ea. Latch Chop: Shift+Left / Shift+Right no longer crash the window (a key loop between the window and the waveform), the fade keys fade the selected region, region rows show the grab hand, its dialogs open over the chop window and take Enter.
