@@ -9,7 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-06
 
-- Pin: WAVdesk main 83f4fcf6 (the Outputs round below merged; also a cancelled download's hidden `.latch-` staging folder removed on stop and at window open, VX scroll thumbs flush against their arrows).
+- Pin: WAVdesk main 83f4fcf6 (the Outputs round below merged; also a cancelled download's hidden `.latch-` staging folder removed on stop and at window open, VX scroll thumbs flush against their arrows; vacant-labs pinned to 48b960cb with it).
 - **Outputs: a downloading row's loader turns** (the owner, 2026-12-05: it drew but never moved; the row drew the loader as a plain icon, so no frames were asked for).
 - **Outputs: Play shows Stop while its file sounds, and plays again after it played out** (the owner, 2026-12-05: Play did nothing, in WAVdesk's Latch window: its toggle took the engine's last file, still named after the play ended, as sounding). The app tells the window what plays (`playingPath`).
 - **Outputs: rename a finished row's file in place**: F2, a double-click on its name, or the row's right-click menu (Rename, Reveal, Remove); Enter or a click away renames, Escape keeps the name. Never over a file already there (Windows `MoveFileExW` without replace, macOS `renamex_np` `RENAME_EXCL`); a taken or invalid name is said in a dialog. A sounding file's audition stops first so the rename is not refused.
