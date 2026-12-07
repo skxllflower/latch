@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-07
 
+- Pin: WAVdesk main 7885472e, vacant-labs main 9b91129a. Latch Chop: resizing a region while it plays moves where the play stops (or loops) with the edge.
 - Crop thumbnail no longer fails portrait videos (X, TikTok, Shorts) with "Preprocessing: Conversion failed!": the square crop was the picture's height wide (`crop=ih:ih`), wider than a portrait thumbnail, and is now its short side. A failed thumbnail step no longer costs the download either (yt-dlp had already landed the media; any ERROR line sank it), and a failed yt-dlp post-processing step's error now names the step ("converting the thumbnail failed (yt-dlp ThumbnailsConvertor): ...").
 - Pin: WAVdesk main d3618b17, vacant-labs main cc9bd5e0. Latch Chop: a tempo grid at the file's BPM (chip by the magnet, optional snap), clips named `<source>_<NN>`, Ctrl / Shift+click rows to drag several out at once, Export All Regions on the rail's menu, and an overview strip under the waveform while zoomed in.
 
