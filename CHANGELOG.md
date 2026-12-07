@@ -7,9 +7,36 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
-## 2026-12-03
+## 2026-12-07
 
 - Crop thumbnail no longer fails portrait videos (X, TikTok, Shorts) with "Preprocessing: Conversion failed!": the square crop was the picture's height wide (`crop=ih:ih`), wider than a portrait thumbnail, and is now its short side. A failed thumbnail step no longer costs the download either (yt-dlp had already landed the media; any ERROR line sank it), and a failed yt-dlp post-processing step's error now names the step ("converting the thumbnail failed (yt-dlp ThumbnailsConvertor): ...").
+- Pin: WAVdesk main d3618b17, vacant-labs main cc9bd5e0. Latch Chop: a tempo grid at the file's BPM (chip by the magnet, optional snap), clips named `<source>_<NN>`, Ctrl / Shift+click rows to drag several out at once, Export All Regions on the rail's menu, and an overview strip under the waveform while zoomed in.
+
+## 2026-12-06
+
+- Pin: WAVdesk main 87b718ea. Latch Chop: Shift+Left / Shift+Right no longer crash the window (a key loop between the window and the waveform), the fade keys fade the selected region, region rows show the grab hand, its dialogs open over the chop window and take Enter.
+- Pin: WAVdesk main 83f4fcf6 (the Outputs round below merged; also a cancelled download's hidden `.latch-` staging folder removed on stop and at window open, VX scroll thumbs flush against their arrows; vacant-labs pinned to 48b960cb with it).
+- **Outputs: a downloading row's loader turns** (the owner, 2026-12-05: it drew but never moved; the row drew the loader as a plain icon, so no frames were asked for).
+- **Outputs: Play shows Stop while its file sounds, and plays again after it played out** (the owner, 2026-12-05: Play did nothing, in WAVdesk's Latch window: its toggle took the engine's last file, still named after the play ended, as sounding). The app tells the window what plays (`playingPath`).
+- **Outputs: rename a finished row's file in place**: F2, a double-click on its name, or the row's right-click menu (Rename, Reveal, Remove); Enter or a click away renames, Escape keeps the name. Never over a file already there (Windows `MoveFileExW` without replace, macOS `renamex_np` `RENAME_EXCL`); a taken or invalid name is said in a dialog. A sounding file's audition stops first so the rename is not refused.
+- Checks: `native/tests/outputs/check_outputs.py` (the loader, Play / Stop, every rename path, on a scratch root and folder: headless, Save to's picker takes `WDN_SAVE_DIR`); the stand-in yt-dlp takes `ms=` (how long a download takes) and writes near silence.
+
+## 2026-12-05
+
+- Version 0.1.20: built on WAVdesk main 632481e4 (0.3.16 code: chop's Space and the suite's keys, MIDI by window, chop regions and loop button, row buttons over the hidden X, VX status glyphs) and vacant-labs main 839a95b0 (Etch's Pitch Shift round, edge flip, trimmed menus); same-titled links download as separate files.
+- Pin: WAVdesk 632481e4 (the Patcher / Ableton rack round, the Eraser's sampler formats, the MIDI window's curve handles: nothing Latch shows changes).
+- Pin: WAVdesk 3a353084 (a finished row's Reveal / Chop / Play sit flush right while its X is hidden and slide over as it opens; in VX the status bar's cookie and core icons are green glyphs, no green square).
+- Downloads: two links with the same title land as two files (`Title (1)`), in WAVdesk and standalone. Video went through yt-dlp straight into the folder, which took the earlier file as "already downloaded" and reported it as the new link's; audio checked for a free name, so two at once picked the same one. Names are now claimed by creating the file, and video downloads into a hidden staging folder beside it (`tests/extract_names`).
+- Pin: WAVdesk 175754a0 (a file another app adds to a folder open in the tree shows at once; a renamed file outside the index no longer shows twice).
+- Pin: WAVdesk cd5f83f9 (leaving mini mode shows the folder opened in its tree).
+- Pins: WAVdesk c8b81c6e, vacant-labs 839a95b0 (Etch's Pitch Shift round; nothing changes in Latch: its chop's Etch has no tuning engines).
+- **Search suggestions take a click; Etch's Pitch Shift window stays open** (WAVdesk a559a8af, vacant-labs a04550a6).
+- **The tree's Collapse all scrolls to the top** (WAVdesk a30b459d): the toolbar's Collapse tree button and Escape put the list back at its first row.
+- **Chop: the owner's 2026-12-04 note, MIDI by window, stem lanes as regions** (WAVdesk 3c7e9fb4, vacant-labs 8421231f): a short tagged MP3 analyzes; a click in a region's top half cues inside it; an edge dragged past the other flips the region; the Loop button sits by Play / Stop; MIDI notes go to the focused window only; stem-lane regions draw and handle like chop's; region bodies show the grab hand.
+
+## 2026-12-04
+
+- **Chop: Space plays what is current, and the keys are the suite's** (WAVdesk 7b5bb889, vacant-labs a52779b3): a click on another region no longer plays the last one, Space with the cue outside every region plays the file, and the toggle beside Stop now picks restart or resume. F / Shift+F fade (fullscreen picture: Alt+Enter), Shift+L loops, Shift+I inverts, Escape only deselects, Ctrl+W closes; Etch's letters (N, V, D, G ...) and Ctrl+E split, Z / Ctrl+= / Ctrl+- zoom work in chop.
 
 ## 2026-12-02
 
