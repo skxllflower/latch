@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-07
 
+- Pin: WAVdesk main b93638a8, vacant-labs main c3c879c8. vpf: a window closed by a click in it no longer crashes (Etch's Stack window double-click).
 - Pin: WAVdesk main b986100f, vacant-labs main 274a7ac0. Etch: the Pitch Shift window's Duration and Algorithm dropdowns open, Ctrl+D dismisses the selection, Ctrl+A puts the cue at the start.
 - Pin: WAVdesk main 7885472e, vacant-labs main 9b91129a. Latch Chop: resizing a region while it plays moves where the play stops (or loops) with the edge.
 - Crop thumbnail no longer fails portrait videos (X, TikTok, Shorts) with "Preprocessing: Conversion failed!": the square crop was the picture's height wide (`crop=ih:ih`), wider than a portrait thumbnail, and is now its short side. A failed thumbnail step no longer costs the download either (yt-dlp had already landed the media; any ERROR line sank it), and a failed yt-dlp post-processing step's error now names the step ("converting the thumbnail failed (yt-dlp ThumbnailsConvertor): ...").
