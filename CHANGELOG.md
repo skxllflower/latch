@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-09
 
+- Pin: WAVdesk main 88a0b3c2. Its shared windows are unchanged (the round is WAVdesk's main window and Settings: file ops go first, the Settings Library fixes, the database move); the pin keeps Latch on WAVdesk's main.
 - Pin: WAVdesk main d33ed7c9. Its shared windows: menus' section titles (the tab list's, Settings > Audio's, the visualizer menu's) stand out more, their band twice as strong.
 - **Version 0.1.21.** WAVdesk 0.3.17's shared windows (pinned WAVdesk 3736515d, vacant-labs dbad0798): keys reach the files without a click, Tab searches, tips for cut-short names, menus close after leave, .m4a chop, the popup close crash fix.
 - Pin: WAVdesk main 3736515d + vacant-labs main dbad0798. Its shared windows: the keyboard reaches the file list without a click on it (tabs, sidebar picks, the launch, the search left), Tab always lands in the search field, Alt+Left / Right / Up and Shift+F10; nothing changes in the chop window's own keys.
