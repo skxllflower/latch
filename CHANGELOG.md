@@ -7,6 +7,10 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-12-09
+
+- Pin: WAVdesk main 7db2b742, vacant-labs main 422696a4. Chop: Etch's right-click menu as WAVdesk's rows, without Gain >, and it closes 0.75 s after the pointer leaves it; a bass one-shot pitched in Etch moves cleanly.
+
 ## 2026-12-07
 
 - Pin: WAVdesk main b916d30b, vacant-labs main 3ecde8a2. Chop: Etch's playhead drawn where the sound is heard (the device latency reported), .m4a / .aac open in chop (decoded on a worker); rename keeps its first key.
