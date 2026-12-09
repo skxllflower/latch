@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-09
 
+- Pin: WAVdesk main 4c1af77a. Its shared windows: a tool run on one file from the right-click menu runs at once, a folder's tool window says Include subfolders, every tool asks past the batch threshold.
 - Pin: WAVdesk main 7db2b742, vacant-labs main 422696a4. Chop: Etch's right-click menu as WAVdesk's rows, without Gain >, and it closes 0.75 s after the pointer leaves it; a bass one-shot pitched in Etch moves cleanly.
 
 ## 2026-12-07
