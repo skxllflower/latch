@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-09
 
+- Pin: WAVdesk main c722dc33 (the multithreading round: a file's duplicate check reads only its size group and the sound-alike scan runs on half the cores; palette renders and batch-tool Redo run several files at once; Compress packs several files at once with the archive's bytes unchanged). None of the WAVdesk files Latch compiles changed.
 - Pin: WAVdesk main 2cdc4c8a. Its shared menus and dialogs gain opt-in pieces only (an inline field's prefill, a prompt's hint, refuse, option lines and reviseDialog) that Latch does not use; the round is WAVdesk's Compress naming its archive and making 7z. The Outputs window checks pass on it.
 - Pin: WAVdesk main 366ab264. Its shared windows are unchanged (the round is WAVdesk's InfoPanel: it holds its last picture through a pick, no flash between files); the pin keeps Latch on WAVdesk's main.
 - Pin: WAVdesk main 88a0b3c2. Its shared windows are unchanged (the round is WAVdesk's main window and Settings: file ops go first, the Settings Library fixes, the database move); the pin keeps Latch on WAVdesk's main.
