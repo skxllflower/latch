@@ -7,6 +7,10 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-12-11
+
+- **Version 0.1.22.** WAVdesk main c722dc33's shared windows: the multithreading round (dupes, palette, Compress), Compress names its archive and makes 7z, the InfoPanel holds its picture through a pick, menu section titles stand out more.
+
 ## 2026-12-09
 
 - Pin: WAVdesk main c722dc33 (the multithreading round: a file's duplicate check reads only its size group and the sound-alike scan runs on half the cores; palette renders and batch-tool Redo run several files at once; Compress packs several files at once with the archive's bytes unchanged). None of the WAVdesk files Latch compiles changed.

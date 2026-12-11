@@ -2100,7 +2100,7 @@ dependencies = [
 
 [[package]]
 name = "latch-gui"
-version = "0.1.21"
+version = "0.1.22"
 dependencies = [
  "block2",
  "device_query",
