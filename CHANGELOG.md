@@ -7,6 +7,10 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-12-16
+
+- **Latch wears the VX title bar.** Pinned to WAVdesk main 553abf6d and vacant-labs main 8b0960bc: in the VX skin the main window, Settings, About and the chop window draw the VX Popup Window bar, frame and X as WAVdesk's windows do (other skins unchanged); with them every shared-window change since c722dc33 (Ctrl-drag copy, rename fence, the Etch spectral and menu rounds).
+
 ## 2026-12-11
 
 - **Version 0.1.22.** WAVdesk main c722dc33's shared windows: the multithreading round (dupes, palette, Compress), Compress names its archive and makes 7z, the InfoPanel holds its picture through a pick, menu section titles stand out more.
