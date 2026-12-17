@@ -9,6 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-16
 
+- **The pins move to WAVdesk main 3ed26cd8 and vacant-labs main 0d3f728e.** Latch builds on the same shell and Etch as the current WAVdesk (the Duplicates, Trim Silence and Settings polish in the shared windows).
 - **Latch wears the VX title bar.** Pinned to WAVdesk main 553abf6d and vacant-labs main 8b0960bc: in the VX skin the main window, Settings, About and the chop window draw the VX Popup Window bar, frame and X as WAVdesk's windows do (other skins unchanged); with them every shared-window change since c722dc33 (Ctrl-drag copy, rename fence, the Etch spectral and menu rounds).
 
 ## 2026-12-11
