@@ -9,7 +9,7 @@ Short hashes are optional and get backfilled; never block a commit on one.
 
 ## 2026-12-19
 
-- Version 0.1.24 (not released yet). Pins: vacant-labs c2f1ec91 (Etch 0.1.17), wavdesk ebc3944e (WAVdesk 0.4.2).
+- Version 0.2.0 (not released yet; a second-decimal bump for the round). Pins: vacant-labs f8427faf (Etch 0.2.0), wavdesk b4da1973 (WAVdesk 0.5.0).
 - Chop: stopping a play no longer clicks (Etch fades a stopped play out over 8 ms). Pins: vacant-labs 93ab8303, wavdesk 8f51786f.
 - Chop moves to the newest Etch and WAVdesk shell (vacant-labs a923d82c, wavdesk da466100): a region dragged along moves (reversed ones too), a region's edge can be dragged into its own FX tail, Detect Tempo puts bar 1 on the beat, one-click Trim Silence, VX sliders. Warp markers and Quantize stay out of chop.
 
