@@ -7,6 +7,10 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-12-19
+
+- Chop moves to the newest Etch and WAVdesk shell (vacant-labs a923d82c, wavdesk da466100): a region dragged along moves (reversed ones too), a region's edge can be dragged into its own FX tail, Detect Tempo puts bar 1 on the beat, one-click Trim Silence, VX sliders. Warp markers and Quantize stay out of chop.
+
 ## 2026-12-18
 
 - **The Mac and Windows icon is black and white, as Etch's.** icon.icns and icon.ico (and source.svg) move from the #141414 ground and #e5e5e5 shapes to #000000 and #ffffff, every grey in between mapped in proportion so edges and accents keep their place. On macOS 26 the Dock showed the #141414 icons greyer than Etch's black one; the five suite icons now share one ground.
