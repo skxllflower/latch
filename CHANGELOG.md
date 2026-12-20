@@ -7,6 +7,10 @@ non-obvious why. The commit body is the detail; this file is the skim layer.
 (formatting, ignore files) are exempt. Cross-repo rounds add a line in each repo they touched.
 Short hashes are optional and get backfilled; never block a commit on one.
 
+## 2026-12-20
+
+- Chop: Etch 0.2.1 (Tab / Shift+Tab step the cue through transients; a loop marker caught in a deleted span no longer sticks at the file's start or end). Pins: vacant-labs 1a110af4, wavdesk 38fa8901.
+
 ## 2026-12-19
 
 - Version 0.2.0 (not released yet; a second-decimal bump for the round). Pins: vacant-labs f8427faf (Etch 0.2.0), wavdesk b4da1973 (WAVdesk 0.5.0).
